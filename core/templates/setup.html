@@ -1,0 +1,419 @@
+{% extends 'base.html' %}
+
+{% load static %}
+{% block title %}
+	Настройки
+{% endblock %}
+
+{% block content %}
+	<h1>Настройка данных</h1>
+	<div class="setup__change-buttons">
+		<button class="setup__change-button" onclick="createData('status', this)">Статусы</button>
+		<button class="setup__change-button" onclick="createData('category', this)">Категории</button>
+		<button class="setup__change-button" onclick="createData('type_action', this)">Типы</button>
+		<button class="setup__change-button" onclick="createData('subcat', this)">Подкатегории</button>
+		<button class="setup__change-button" onclick="createData('cat_of_type', this)">Настройка связи категории</button>
+	</div>
+	<div class="setup__main">
+		
+	</div>
+	<div class="modal-create" style="display: none;">
+		<div class="modal-create__content">
+			<h2 class="modal-create__title">Создание нового поля</h2>
+			<div class="model-create__fields"></div>
+			<img src="{% static 'img/close.png' %}" alt="" class="model-create__close" onclick="document.querySelector('.modal-create').style.display = 'none'">
+		</div>
+	</div>
+
+
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+	<script type="text/javascript">
+		function createNewData(endpoint, isSelect){
+			let data
+			if (isSelect){
+				let cat_id = document.querySelector('.setup__main-item-categories-create').value
+				let type_id = document.querySelector('.setup__main-item-types-create').value
+				data = JSON.stringify({
+					category: cat_id,
+					type_action: type_id
+				})
+			}
+			else{
+				let new_name = document.querySelector('.modal-create__name').value
+				let new_desc = document.querySelector('.modal-create__desc').value
+
+				let select_block = document.querySelector('.modal-create__select') 
+				data = JSON.stringify({
+					name: new_name,
+					description: new_desc,
+					category: select_block ? Number(select_block.value) : undefined
+				})
+			}
+
+			$.ajax({
+				url: `/api/${endpoint}/`,
+				method: 'POST',
+				headers: {
+					'X-CSRFToken': $('input[name=csrfmiddlewaretoken]').val()
+				},
+				contentType: 'application/json',
+				data: data,
+				success: function(response){
+					alert(response['data'])
+					//Отправка уведомления
+					window.location.reload()
+				},
+				error: function(xhr){
+					alert(xhr.responseText)
+					console.error(xhr.status, xhr.responseText);
+				}
+			});
+		}
+
+		function createFormNew(endpoint, isType){
+			document.querySelector('.modal-create').style.display = 'block'
+			let item_block = document.querySelector('.model-create__fields')
+			item_block.innerHTML = ''
+			let button_to_clear = document.querySelector('.modal-create__save-button')
+			if (button_to_clear) button_to_clear.remove()
+			//Блок с названием
+			let name_block = document.createElement('input')
+			name_block.classList.add('modal-create__name')
+			name_block.type = 'text'
+			item_block.appendChild(name_block)
+			//Блок описание
+			let desc_block = document.createElement('textarea')
+			desc_block.classList.add('modal-create__desc')
+			item_block.appendChild(desc_block)
+			if(isType){
+				$.ajax({
+					url: `api/category`,
+					method: 'GET',
+					success: function(response){
+						if (response['res'] == true){
+							let select_block = document.createElement('select')
+							select_block.classList.add('modal-create__select')
+							let all_categories = response['data']
+							all_categories.forEach(category_item => {
+								let option_block = document.createElement('option')
+								option_block.innerHTML = category_item['name']
+								option_block.value = category_item['id']
+								select_block.appendChild(option_block)
+							})
+							item_block.appendChild(select_block)
+
+						}
+						else{
+							alert(response['data'])
+						}
+					}
+				})
+			}
+			let content = document.querySelector('.modal-create__content')
+			let button_new = document.createElement('button')
+			button_new.classList.add('modal-create__save-button')
+			button_new.innerHTML = 'Добавить'
+			button_new.onclick = () => {
+				createNewData(endpoint, false)
+			}
+			content.append(button_new)
+		}
+		//Создание нового для связий
+		function createFormNewSelect(endpoint){
+			document.querySelector('.modal-create').style.display = 'block'
+			$.ajax({
+				url: `api/type_action/`,
+				method: 'GET',
+				success: function(response1){
+					if (response1['res'] == true){
+						let all_types = response1['data']
+						$.ajax({
+							url: `api/category/`,
+							method: 'GET',
+							success: function(response2){
+								if (response2['res'] == true){
+									let all_categories = response2['data']
+									let item_block = document.querySelector('.model-create__fields')
+									item_block.innerHTML = ''
+									let button_to_clear = document.querySelector('.modal-create__save-button')
+									if (button_to_clear) button_to_clear.remove()
+									let select_block1 = getSelect(all_types)
+									select_block1.classList.add('setup__main-item-types-create')
+									let select_block2 = getSelect(all_categories)
+									select_block2.classList.add('setup__main-item-categories-create')
+									item_block.appendChild(select_block1)
+									item_block.appendChild(select_block2)
+									let content = document.querySelector('.modal-create__content')
+									let button_new = document.createElement('button')
+									button_new.classList.add('modal-create__save-button')
+									button_new.innerHTML = 'Добавить'
+									button_new.onclick = () => {
+										createNewData(endpoint, true)
+									}
+									content.append(button_new)
+								}
+								else{
+									alert(response2['data'])
+								}
+							}
+						})
+					}
+					else{
+						alert(response1['data'])
+					}
+				}
+			})
+		}
+		//Удаление записи
+		function deleteData(id, itemToClear, endpoint){
+			itemToClear.remove()
+			$.ajax({
+				url: `api/${endpoint}/${id}/`,
+				method: 'DELETE',
+				headers: {
+					'X-CSRFToken': $('input[name=csrfmiddlewaretoken]').val()
+				},
+				success: function(response){
+					alert(response['data'])
+				}
+			})
+		}
+		//Сохранение изменений в записи
+		function saveData(id, item, endpoint, isSelect=false){
+			let data;
+			if (isSelect){
+				let category_data = item.querySelector('.setup__main-item-categories').value
+				let type_data = item.querySelector('.setup__main-item-types').value
+				data = JSON.stringify({
+					category: category_data,
+					type_action: type_data
+				})
+			}
+			else{
+				let new_name = item.querySelector('.setup__main-name').value
+				let new_desc = item.querySelector('.setup__main-description').value
+				let select_block = item.querySelector('.setup__main-select')
+				data = JSON.stringify({
+					name: new_name,
+					description: new_desc,
+					category: select_block ? Number(select_block.value) : undefined
+				})
+			}
+			
+			$.ajax({
+				url: `api/${endpoint}/${id}/`,
+				method: 'PUT',
+				headers: {
+					'X-CSRFToken': $('input[name=csrfmiddlewaretoken]').val()
+				},
+				contentType: 'application/json',
+				data: data,
+				success: function(response){
+					alert(response['data'])
+				},
+				error: function(xhr){
+					alert(xhr.responseText)
+					console.error(xhr.status, xhr.responseText);
+				}
+			});
+		}
+		//Получение кнопки 
+		function getButtons(item_block, item, endpoint, isSelect){
+			let buttons_block = document.createElement('div')
+			buttons_block.classList.add('setup__main-buttons')
+			let save_block = document.createElement('img')
+			save_block.classList.add('setup__main-save-img')
+			save_block.src = "{% static 'img/save.png' %}"
+			save_block.onclick = () => {
+				saveData(item['id'], item_block, endpoint, isSelect)
+			}
+			buttons_block.appendChild(save_block)
+			let bin_block = document.createElement('img')
+			bin_block.classList.add('setup__main-bin-img')
+			bin_block.src = "{% static 'img/bin.png' %}"
+			bin_block.onclick = () => {
+				deleteData(item['id'], item_block, endpoint)
+			}
+			buttons_block.appendChild(bin_block)
+			item_block.appendChild(buttons_block)
+		}
+		//Функция формирует данные для редактирования
+		function baseDataCreater(listData, isType = false, endpoint){
+			let container = document.querySelector('.setup__main')
+			container.innerHTML = ""
+			let button_to_clear = document.querySelector('.setup__main-new-button')
+			if (button_to_clear) {button_to_clear.remove()}
+			listData.forEach(item => {
+				let item_block = document.createElement('div')
+				item_block.classList.add('setup__main-item')
+				//Блок с названием
+				let name_block = document.createElement('input')
+				name_block.classList.add('setup__main-name')
+				name_block.value = item['name']
+				name_block.type = 'text'
+				item_block.appendChild(name_block)
+				//Блок описание
+				let desc_block = document.createElement('textarea')
+				desc_block.classList.add('setup__main-description')
+				desc_block.value = item['description']
+				item_block.appendChild(desc_block)
+				//Блок с категорией, если нужен
+				if(isType == true){
+					$.ajax({
+						url: `api/category`,
+						method: 'GET',
+						success: function(response){
+							if (response['res'] == true){
+								let select_block = document.createElement('select')
+								select_block.classList.add('setup__main-select')
+								let all_categories = response['data']
+								all_categories.forEach(category_item => {
+									let option_block = document.createElement('option')
+									option_block.innerHTML = category_item['name']
+									option_block.value = category_item['id']
+									select_block.appendChild(option_block)
+								})
+								select_block.value = item['category']
+								item_block.appendChild(select_block)
+								//Кнопки
+								getButtons(item_block, item, endpoint)
+								container.appendChild(item_block)
+							}
+							else{
+								alert(response['data'])
+							}
+						}
+					})
+				}
+				else{
+					getButtons(item_block, item, endpoint)
+					container.appendChild(item_block)
+				}
+				
+			})
+			let content = document.querySelector('.content')
+			let button_new = document.createElement('button')
+			button_new.classList.add('setup__main-new-button')
+			button_new.innerHTML = 'Добавить новую'
+			button_new.onclick = () => {
+				createFormNew(endpoint, isType)
+			}
+			content.append(button_new)
+		}
+		//Создание селекта по данным
+		function getSelect(list_data){
+			let select_block = document.createElement('select')
+			select_block.classList.add('setup__main-select-link')
+			list_data.forEach((item) => {
+				let option_block = document.createElement('option')
+				option_block.innerHTML = item['name']
+				option_block.value = item['id']
+				select_block.appendChild(option_block)
+			})
+			return select_block
+		}
+
+		//Создание для связий
+		function linkDataCreater(endpoint){
+			$.ajax({
+				url: `api/type_action/`,
+				method: 'GET',
+				success: function(response1){
+					if (response1['res'] == true){
+						let all_types = response1['data']
+						$.ajax({
+							url: `api/category/`,
+							method: 'GET',
+							success: function(response2){
+								if (response2['res'] == true){
+									let all_categories = response2['data']
+									$.ajax({
+										url: `api/cat_of_type/`,
+										method: 'GET',
+										success: function(response3){
+											if (response3['res'] == true){
+												let all_links = response3['data']
+												let container = document.querySelector('.setup__main')
+												container.innerHTML = ""
+												let button_to_clear = document.querySelector('.setup__main-new-button')
+												if (button_to_clear) {button_to_clear.remove()}
+												all_links.forEach(item => {
+													let item_block = document.createElement('div')
+													item_block.classList.add('setup__main-item')
+													let select_block1 = getSelect(all_types)
+													select_block1.classList.add('setup__main-item-types')
+													select_block1.value = item['type_action']
+													let select_block2 = getSelect(all_categories)
+													select_block2.classList.add('setup__main-item-categories')
+													select_block2.value = item['category']
+													item_block.appendChild(select_block1)
+													item_block.appendChild(select_block2)
+													getButtons(item_block, item, endpoint, true)
+													container.appendChild(item_block)				
+												})
+											let content = document.querySelector('.content')
+											let button_new = document.createElement('button')
+											button_new.classList.add('setup__main-new-button')
+											button_new.innerHTML = 'Добавить новую'
+											button_new.onclick = () => {
+												createFormNewSelect(endpoint)
+											}
+											content.append(button_new)
+											}
+											else{
+												alert(response3['data'])
+											}
+										}
+									})
+								}
+								else{
+									alert(response2['data'])
+								}
+							}
+						})
+					}
+					else{
+						alert(response1['data'])
+					}
+				}
+			})
+		}
+		//Функция получения данных
+		function getData(endpoint, callback){
+			$.ajax({
+				url: `api/${endpoint}`,
+				method: 'GET',
+
+				success: function(response){
+					if (response['res'] == true){
+						if (endpoint == 'subcat'){
+							callback(response['data'], true, endpoint)
+						}
+						else{
+							callback(response['data'], false, endpoint)
+						}
+					}
+					else{
+						alert(response['data'])
+					}
+				}
+			})
+		}
+		//функция формирования данных
+		function createData(endpoint, elem){
+			document.querySelectorAll('.setup__change-button').forEach(item => {
+				item.classList.remove('setup__button-active')
+			})
+			elem.classList.add('setup__button-active')
+			if(endpoint == 'cat_of_type'){
+				linkDataCreater(endpoint)
+			}
+			else{
+				let data = getData(endpoint, function(data, isType, endpoint){
+					baseDataCreater(data, isType, endpoint)
+				})
+			}
+		}
+		$.ajaxSetup({ data: {csrfmiddlewaretoken: '{{ csrf_token }}' },});
+	</script>
+{% endblock %}

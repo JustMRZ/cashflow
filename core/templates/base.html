@@ -1,0 +1,28 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>
+		{% block title %}
+		{% endblock %}
+	</title>
+	{% block setup %}
+	{% endblock %}
+	<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+	<main>
+		<nav>
+			<a href="{% url 'home' %}" class="nav-link">Список задач</a>
+			<a href="{% url 'cashflow_add' %}" class="nav-link">Создание задачи</a>
+			<a href="{% url 'setup' %}" class="nav-link">Настройки</a>
+		</nav>
+		<section class="content">
+			{% block content %}
+			{% endblock %}
+		</section>
+	</main>
+</body>
+</html>

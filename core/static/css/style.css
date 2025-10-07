@@ -1,0 +1,190 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat+Alternates:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+
+:root{
+	--main-bg: aliceblue;
+	--button-bg: white;
+	--modal-bg: rgba(0,0,0, 0.4);
+}
+
+*{
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+	font-family: "Montserrat Alternates", sans-serif;
+}
+html{
+	font-size: 25px;
+}
+h1{
+	font-size: 1.7rem;
+	font-weight: 900;
+	text-align: center;
+}
+h2{
+	font-size: 1.5rem;
+}
+
+.content{
+	width: 80%;
+	margin: 30px auto;
+	border-radius: 30px;
+	padding: 30px;
+	background: var(--main-bg);
+	box-shadow: 10px 10px 20px gray;
+}
+
+.setup__change-buttons{
+	margin-top: 30px;
+	display: flex;
+	justify-content: space-between;
+	flex-wrap: wrap;
+}
+.setup__change-button{
+	border: none;
+	box-shadow: 2px 2px 4px gray;
+	background: var(--button-bg);
+	padding: 5px 10px;
+	border-radius: 10px;
+	margin-block: 10px;
+	transition: 0.5s;
+}
+.setup__change-button:hover{
+	box-shadow: 5px 5px 10px gray;
+}
+.setup__button-active {
+	transform: scale(1.2);
+	background: var(--main-bg);
+}
+.setup__main-item img {
+	width: 30px;
+	cursor: pointer;
+	margin: 0 10px;
+}
+.setup__main-item{
+	margin: 10px 0;
+	display: flex;
+	justify-content: space-between;
+}
+.setup__main-item textarea{
+	resize: none;
+}
+.setup__main-new-button{
+	width: 100%;
+	background: var(--button-bg);
+	padding: 5px 10px;
+	border-radius: 10px;
+	border: none;
+	box-shadow: 2px 2px 4px gray;
+	cursor: pointer;
+}
+.modal-create{
+	width: 100vw;
+	height: 100vh;
+	background: var(--modal-bg);
+	position: fixed;
+	top: 0;
+	left: 0;
+}
+.modal-create__content{
+	position: absolute;
+	width: 50%;
+	height: 50%;
+	transform: translate(-50%, -50%);
+	top: 50%;
+	left: 50%;
+	background: var(--main-bg);
+	border-radius: 30px;
+	padding: 30px;
+	text-align: center;
+}
+.model-create__close{
+	position: absolute;
+	top: 20px;
+	right: 20px;
+	width: 30px;
+	height: 30px;
+	cursor: pointer;
+}
+.filter-content{
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+}
+.filter-button{
+	margin: 30px 0;
+	display: flex;
+	justify-content: flex-end;
+}
+.filter-table{
+	width: 100%;
+	border-collapse: collapse;
+}
+.filter-text{
+	text-align: center;
+	padding-top: 20px;
+	color: gray;
+}
+.filter-top-tr{
+	background: white;
+	text-align: left;
+}
+.filter-sort-link{
+	color: blue;
+}
+.filter-sort-link:hover{
+	text-decoration: underline;
+}
+.filter-top-tr-item{
+	padding: 10px;
+}
+.filter-line-content{
+	border-bottom: 1px solid gray;
+}
+.filter-set-button{
+	font-size: 20px;
+	margin: 0 10px;
+	color: black;
+	text-decoration: none;
+	cursor: pointer;
+	background: blanchedalmond;
+	width: 200px;
+	padding: 10px 0;
+	text-align: center;
+	border: none;
+}
+.create__save-button{
+	margin: 0 auto;
+}
+.create__form input, .create__form select{
+	display: block;
+	width: 100%;
+	font-size: 20px;
+	padding: 5px;
+	margin: 10px 0;
+}
+nav{
+	width: 900px;
+	padding: 10px;
+	border-radius: 0 0 10px 10px;
+	background: var(--main-bg);
+	margin: auto;
+	display: flex;
+	justify-content: space-around;
+}
+.nav-link{
+	text-decoration: none;
+}
+.filter-sort-link-bin{
+	background: none;
+	border: none;
+	width: 50px;
+	cursor: pointer;
+}
+
+.modal-create__desc, .modal-create__name, .modal-create__select{
+	display: block;
+	width: 80%;
+	margin: 10px auto;
+	resize: none;
+	
+}

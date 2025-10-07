@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}
+	Настройки
+{% endblock %}
+
+{% block setup %}
+
+{% endblock %}
+
+{% block content %}
+	<div class="filter-container">
+		<h1>Движение финансовых средств</h1>
+		<form method="get" class="">
+			<div class="filter-content">
+				{{ filter.form.as_p }}
+			</div>
+			
+			<div class="filter-button">
+				<button type="submit" class="filter-set-button">Фильтровать</button>
+				<a href="{% url 'home' %}" class="filter-set-button">Сбросить</a>
+			</div>
+		</form>
+
+		<table class="filter-table">
+			<thead>
+				<tr class="filter-top-tr">
+					<th class="filter-top-tr-item">
+						<a href="?{% if sort == 'asc' %}sort=desc{% else %}sort=asc{% endif %}" class="filter-sort-link">
+							{% if sort == 'asc' %}↓{% else %}↑{% endif %} Дата
+						</a>
+					</th>
+					<th class="filter-top-tr-item">Статус</th>
+					<th class="filter-top-tr-item">Тип</th>
+					<th class="filter-top-tr-item">Категория</th>
+					<th class="filter-top-tr-item">Подкатегория</th>
+					<th class="filter-top-tr-item">Сумма</th>
+					<th class="filter-top-tr-item">Комментарий</th>
+					<th class="filter-top-tr-item">Действия</th>
+				</tr>
+			</thead>
+			<tbody>
+			{% for c in cashflows %}
+				<tr class="filter-line-content">
+					<td class="filter-top-tr-item">{{ c.creating_date|date:"d.m.Y H:i" }}</td>
+					<td class="filter-top-tr-item">{{ c.status }}</td>
+					<td class="filter-top-tr-item">{{ c.type_action }}</td>
+					<td class="filter-top-tr-item">{{ c.category }}</td>
+					<td class="filter-top-tr-item">{{ c.subcategory }}</td>
+					<td class="filter-top-tr-item">{{ c.amount }}</td>
+					<td class="filter-top-tr-item">{{ c.description }}</td>
+					<td class="filter-top-tr-item">
+						<a href="{% url 'cashflow_edit' c.pk %}" class="filter-sort-link">✏️</a>
+						<form method="post" action="{% url 'cashflow_delete' c.pk %}" style="display:inline;">
+							{% csrf_token %}
+							<button type="submit" class="filter-sort-link-bin" onclick="return confirm('Удалить эту запись?');">
+								🗑️
+							</button>
+						</form>
+					</td>
+				</tr>
+			{% empty %}
+				<tr><td colspan="7" class="filter-text">Нет данных</td></tr>
+			{% endfor %}
+			</tbody>
+		</table>
+	</div>
+{% endblock %}
